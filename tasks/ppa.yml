@@ -37,6 +37,33 @@
     enabled: true
   become: true
 
+# Prefer the PPA over the distribution package, independent of version strings.
+- name: Pin KeePassXC to the PPA
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/keepassxc-ppa.pref
+    content: |
+      # {{ ansible_managed }}
+      Package: keepassxc
+      Pin: release o=LP-PPA-phoerious-keepassxc
+      Pin-Priority: 700
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+
+# Newer Debian/Ubuntu releases (e.g. Ubuntu resolute, Linux Mint 27) split the
+# distro package into an empty "keepassxc" transitional package plus
+# keepassxc-full/-minimal. These satisfy "keepassxc: present", so the PPA build
+# would never be installed, and they ship the same files as the PPA package.
+# Removing them also removes the transitional package.
+- name: Remove split KeePassXC distribution packages
+  ansible.builtin.apt:
+    name:
+      - keepassxc-full
+      - keepassxc-minimal
+    state: absent
+  become: true
+
 - name: Install KeePass XC
   ansible.builtin.apt:
     name: keepassxc
