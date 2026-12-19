@@ -39,13 +39,9 @@
 
 # Prefer the PPA over the distribution package, independent of version strings.
 - name: Pin KeePassXC to the PPA
-  ansible.builtin.copy:
+  ansible.builtin.template:
+    src: keepassxc-ppa.pref.j2
     dest: /etc/apt/preferences.d/keepassxc-ppa.pref
-    content: |
-      # {{ ansible_managed }}
-      Package: keepassxc
-      Pin: release o=LP-PPA-phoerious-keepassxc
-      Pin-Priority: 700
     owner: root
     group: root
     mode: "0644"
